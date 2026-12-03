@@ -459,7 +459,7 @@ END
                 "-DCGAL_DO_NOT_WARN_ABOUT_CMAKE_BUILD_TYPE=TRUE" \
                 "-GNinja" \
                 "-DCMAKE_CXX_FLAGS='-std=c++17 -fprofile-arcs -ftest-coverage'")
-    mkdir ../build && cd ../build && CMAKE_PYTHONPATH="$(pwd)/coverage" run_cmake_build ../imp-${IMPVERSION} $PLATFORM python3 "$CMAKE" "$CTEST -j4" "ninja -k9999 -j4" "--run-tests=fast --run-examples --coverage" coverage
+    mkdir ../build && cd ../build && CMAKE_PYTHONPATH="$(pwd)/coverage" run_cmake_build ../imp-${IMPVERSION} $PLATFORM python3 "$CMAKE" "$CTEST -j4" "ninja -k9999 -j4" "--run-tests=fast --run-examples --coverage" coverage:docinstall
 
   # Normal full build
   else
@@ -486,7 +486,7 @@ END
         # Sometimes Python takes a long time to start up under virtualization,
         # particularly for MPI tests
         CMAKE_ARGS+=("-DIMP_TIMEOUT_FACTOR=8")
-        mkdir ../build && cd ../build && run_cmake_build ../imp-${IMPVERSION} $PLATFORM python3 "$CMAKE" "$CTEST" "ninja -k9999 -j2" "--run-tests=fast --run-examples --run-benchmarks" allinstall:docinstall
+        mkdir ../build && cd ../build && run_cmake_build ../imp-${IMPVERSION} $PLATFORM python3 "$CMAKE" "$CTEST" "ninja -k9999 -j2" "--run-tests=fast --run-examples --run-benchmarks" allinstall
       else
         CMAKE_ARGS+=("-DPython3_EXECUTABLE=/usr/local/bin/python3")
         # autodiff only currently tested on Fedora

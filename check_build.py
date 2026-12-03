@@ -1922,8 +1922,8 @@ def main():
                 jammy, noble, resolute]
         c.include_component(m, mods)
     # Documentation only built on one platform
-    c.include_component('DOC', mac27arm)
-    c.include_component('RMF-DOC', mac27arm)
+    c.include_component('DOC', coverage)
+    c.include_component('RMF-DOC', coverage)
 
     # scratch module is excluded from all RPM and deb builds
     for m in ('scratch',):

@@ -455,9 +455,7 @@ all_platforms = (('i386-intel8',
                       'per-cpp compilation)',
                       mac_vlong % ("64-bit Apple Silicon "
                                    "MacOS 27 (Golden Gate) Mac",
-                                   "Homebrew Python",
-                                   "<tt>doxygen@1.8.6</tt>, "
-                                   "<tt>graphviz</tt>, ")
+                                   "Homebrew Python", "")
                       + percpp_vlong + jax_build_vlong)),
                  ('mac12-intel',
                   Platform(
