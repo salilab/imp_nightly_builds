@@ -1254,6 +1254,8 @@ def _get_email_build_summary(buildsum):
     elif buildsum == 'INCOMPLETE':
         return "The build system ran out of time on at least one " \
                "platform today.\n"
+    elif buildsum == 'OK':
+        return "Everything built and tested successfully today.\n"
     else:
         return ''
 
@@ -1307,15 +1309,17 @@ class _EmailBody:
 
 class _PlainEmailBody(_EmailBody):
     def get_header(self):
-        return ("IMP nightly build results, %s.\n"
-                "%sPlease see %s for\nfull details.\n\n"
-                "IMP component build summary (%s;\n"
-                "only components that failed on at least one "
-                "platform are shown)"
-                % (self.db.date, _get_email_build_summary(self.buildsum),
-                   self.url,
-                   ";\n".join("%s = %s" % kv
-                              for kv in self.build_key.items())))
+        ret = ("IMP nightly build results, %s.\n"
+               "%sPlease see %s for\nfull details.\n"
+               % (self.db.date, _get_email_build_summary(self.buildsum),
+                  self.url))
+        if self.buildsum != 'OK':
+            ret += ("\nIMP component build summary (%s;\n"
+                    "only components that failed on at least one "
+                    "platform are shown)"
+                    % ";\n".join("%s = %s" % kv
+                                 for kv in self.build_key.items()))
+        return ret
 
     def get_component_summary(self):
         body = " " * 18 + " ".join("%-5s" % platforms_dict[x].very_short
@@ -1359,14 +1363,17 @@ class _PlainEmailBody(_EmailBody):
 
 class _HTMLEmailBody(_EmailBody):
     def get_header(self):
-        return ("<html>\n<body>\n\n<p>IMP nightly build results, %s.\n"
-                "%s <a href=\"%s\">Full details</a>.\n</p>\n"
-                "<p>IMP component <abbr title=\"%s\">build summary</abbr> "
-                "(only components that failed on at least one platform "
-                "are shown):</p>"
-                % (self.db.date, _get_email_build_summary(self.buildsum),
-                   self.url,
-                   "; ".join("%s = %s" % kv for kv in self.build_key.items())))
+        ret = ("<html>\n<body>\n\n<p>IMP nightly build results, %s.\n"
+               "%s <a href=\"%s\">Full details</a>.\n</p>\n"
+               % (self.db.date, _get_email_build_summary(self.buildsum),
+                  self.url))
+        if self.buildsum != 'OK':
+            ret += ("<p>IMP component <abbr title=\"%s\">build summary</abbr> "
+                    "(only components that failed on at least one platform "
+                    "are shown):</p>"
+                    % "; ".join("%s = %s"
+                                % kv for kv in self.build_key.items()))
+        return ret
 
     def get_footer(self):
         return "</body>\n</html>\n"
