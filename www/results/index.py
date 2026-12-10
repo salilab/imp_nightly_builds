@@ -872,6 +872,11 @@ class TestPage(object):
                    'in the grid below). These suggest that the indicated '
                    'parts of IMP might not work '
                    'properly. Use a nightly build at your own risk!</p>')
+        else:
+            link = self.toggle_failmap(
+                show_failures=False, caption="Show all build information.")
+            self.p('<p>Good news! IMP built and tested successfully on all '
+                   'platforms today. %s<p>' % link)
 
     def toggle_failmap(self, show_failures, caption):
         if show_failures:
@@ -1078,13 +1083,15 @@ class TestPage(object):
                 return '<td class="comptype">%s</td>' \
                        % self.get_component_link(row, summary.unit_ids[row])
         self.p("<table class=\"modules\">")
-        self.p('<caption>%s; '
-               'mouseover or click for more details. %s</caption>'
-               % (caption,
-                  self.toggle_failmap(
-                      show_failures,
-                      "[show only failures]"
-                      if show_failures else "[show all]")))
+        # Skip caption if we're showing only failures, and there were none
+        if (build_info[0] and len(summary.all_archs) > 0) or show_failures:
+            self.p('<caption>%s; '
+                   'mouseover or click for more details. %s</caption>'
+                   % (caption,
+                      self.toggle_failmap(
+                          show_failures,
+                          "[show only failures]"
+                          if show_failures else "[show all]")))
         self.p("<thead><tr><th></th>")
         for x in summary.all_archs:
             p = platforms_dict[x]
