@@ -1093,7 +1093,7 @@ class TestPage(object):
                       self.get_link(page='platform',
                                     platform=summary.arch_ids[x]),
                       p.short))
-        if build_info[0]:
+        if build_info[0] and len(summary.all_archs) > 0:
             self.p('<th title="Percentage of all executable lines of Python '
                    'code in this component that were executed by its '
                    'own regular (non-expensive) tests">Python coverage</th>')
