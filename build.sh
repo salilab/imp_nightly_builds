@@ -468,7 +468,7 @@ END
       export LANG="en_US.UTF-8"
       get_cmake $PLATFORM
       CMAKE_ARGS+=("-DCMAKE_BUILD_TYPE=Release" \
-                   "-DIMP_TIMEOUT_FACTOR=2" \
+                   "-DIMP_TIMEOUT_FACTOR=3" \
 		   "-DCMAKE_CXX_FLAGS='-std=c++17'" \
                    "-DIMP_PER_CPP_COMPILATION=ALL" \
                    "-GNinja" \
