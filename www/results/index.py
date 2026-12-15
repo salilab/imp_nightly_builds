@@ -1235,9 +1235,11 @@ class TestPage(object):
                 versions = [None] * len(dates)
         return dates, versions
 
-    def display_date_navigation(self):
+    def display_date_navigation(self, too_old):
         self.p("<ul>")
-        if self.branch == 'develop':
+        if too_old:
+            dates, versions = [], []
+        elif self.branch == 'develop':
             dates = self.get_contiguous_dates()
             versions = [None] * len(dates)
         else:
@@ -1457,9 +1459,10 @@ $(document).ready(function() {
             return "never"
 
     def display_page(self):
-        self.display_navigation()
         # Only show builds after we switched to git and CMake
-        if self.date < datetime.date(year=2013, month=5, day=1):
+        too_old = (self.date < datetime.date(year=2013, month=5, day=1))
+        self.display_navigation(too_old)
+        if too_old:
             self.p("<p><b>Sorry, information for this date is no longer "
                    "available.</b></p>")
         else:
@@ -1511,7 +1514,7 @@ $(document).ready(function() {
                    'required)." href="https://salilab.org/internal/nightly/'
                    'tests.html">Non-IMP</a>')
 
-    def display_navigation(self):
+    def display_navigation(self, too_old):
         self.p('<div class="implinks">')
         self.display_lab_only_link()
         self.p('  <ul>')
@@ -1546,5 +1549,5 @@ $(document).ready(function() {
         self.p("<div class=\"linkspacer\"></div>")
         self.p("<div class=\"implinks\">")
         self.display_branch_link()
-        self.display_date_navigation()
+        self.display_date_navigation(too_old)
         self.p("</div></div>")
