@@ -108,9 +108,8 @@ class TestPage(object):
         self.db = db
         self.config = config
         self._output = io.StringIO()
-        # Show lab-only modules if a user is logged in
-        self.lab_only = (request.scheme == 'https'
-                         and request.environ.get('REMOTE_USER') is not None)
+        # Show lab-only modules if we're using the internal URL
+        self.lab_only = (request.environ.get('IMP_LAB_ONLY') == '1')
         self.script_name = request.environ.get('SCRIPT_NAME', '')
         if '/imp' in self.script_name:
             self.nightly_url = '/imp/nightly'
