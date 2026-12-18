@@ -345,6 +345,9 @@ class LinkChecker(object):
                 or 'ninja-build.org' in link
                 or 'docs.github.com' in link
                 or 'cmake.org' in link
+                or 'mathworks.com' in link
+                or 'gitlab.kitware.com' in link
+                or 'doi.org/10.1002/1873-3468.14067' in link
                 or '/salilab/imp/blob/develop/doc/manual/' in link
                 or link == 'http://www.doxygen.org/'):
             self.log("Skipping check of link " + link)
