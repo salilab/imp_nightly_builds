@@ -959,7 +959,6 @@ class TestPage(object):
                         ('autodiff', 'https://github.com/salilab/autodiff'),
                         ('liegroup', 'https://github.com/salilab/liegroup'),
                         ('pynet', 'https://github.com/salilab/pynet'),
-                        ('bbm', 'https://github.com/salilab/bbm'),
                         ('domino3', 'https://github.com/salilab/domino3')]:
                     rev = revs.get(comp, "")
                     if rev:
