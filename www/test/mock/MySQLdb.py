@@ -6,6 +6,9 @@ import datetime
 
 # Don't use deprecated default date adapter
 sqlite3.register_adapter(datetime.date, lambda x: x.isoformat())
+# Return DATE columns as datetime.date objects, like MySQL does
+sqlite3.register_converter(
+    "DATE", lambda x: datetime.date.fromisoformat(x.decode()))
 
 
 class MockCursor:
@@ -44,7 +47,8 @@ class MockConnection:
     def __init__(self, db, *args, **keys):
         self.args = args
         self.keys = keys
-        self.db = sqlite3.connect(":memory:")
+        self.db = sqlite3.connect(":memory:",
+                                  detect_types=sqlite3.PARSE_DECLTYPES)
         self.sql = []
 
     def cursor(self):

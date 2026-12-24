@@ -1,5 +1,5 @@
 import flask
-from flask import request, render_template, url_for
+from flask import g, request, render_template, url_for
 import io
 import sys
 import re
@@ -116,7 +116,10 @@ class TestPage(object):
             self.nightly_url = '/imp/nightly'
         else:
             self.nightly_url = '/nightly'
-        self.branch = request.args.get('branch', 'develop')
+        # Prefer branch from the URL path (/branch/<branch>/...); fall back to
+        # the older 'branch' URL parameter
+        self.branch = g.get('url_branch') or request.args.get('branch',
+                                                              'develop')
         if self.branch not in self.all_branches:
             self.branch = 'develop'
         if self.branch != 'develop':

@@ -241,3 +241,85 @@ def test_doc_summary():
             assert b'Doc summary for build on 2020-01-01' in rv.data
             assert b'broken link 1' in rv.data
             assert b'broken link 2' in rv.data
+
+
+def test_branch_routes():
+    """Test routes that include a branch name"""
+    routes = (('/', b'Summary for build on'),
+              ('/platform/3', b'Platform: Coverage'),
+              ('/comp/5', b'All IMP.em test results for build'),
+              ('/all-fail', b'All test failures for build on'),
+              ('/new-fail', b'New test failures for build on'),
+              ('/long', b'Long-running tests for build on'),
+              ('/platform/3/comp/5', b'IMP.em test results for build on'),
+              ('/platform/3/test/100', b'Test results, 2020-01-01'),
+              ('/test/100/runtime', b'Test runtime, 2020-01-01'),
+              ('/platform/3/benchmark/29', b'File benchmarks for build on'),
+              ('/platform/3/benchmark', b'Benchmarks for build on'),
+              ('/benchmark', b'Benchmarks for build on'),
+              ('/doc', b'Doc summary for build on'))
+    with results.app.app_context():
+        utils.set_up_database(results.get_db())
+        utils.set_up_branch_tables(results.get_db(), 'main')
+        utils.set_up_branch_tables(results.get_db(), 'release/2.26.0')
+        c = results.app.test_client()
+        for branch in ('develop', 'main', 'release/2.26.0'):
+            for route, title in routes:
+                rv = c.get('/branch/' + branch + route)
+                assert rv.status_code == 200
+                assert title in rv.data
+                selected = ('<option selected="selected">Branch: %s</option>'
+                            % branch)
+                assert selected.encode() in rv.data
+                # Same page should be shown using the old URL parameter
+                old_rv = c.get(route + '?branch=' + branch)
+                assert old_rv.status_code == 200
+                assert old_rv.data == rv.data
+            rv = c.get('/branch/' + branch + '/badge.svg')
+            assert rv.status_code == 302
+            assert 'img.shields.io' in rv.headers['Location']
+
+
+def test_branch_default():
+    """Test that routes without a branch use the develop branch"""
+    with results.app.app_context():
+        utils.set_up_database(results.get_db())
+        c = results.app.test_client()
+        rv = c.get('/all-fail')
+        assert rv.status_code == 200
+        assert rv.data == c.get('/branch/develop/all-fail').data
+
+
+def test_branch_links():
+    """Test that links in branch pages use the new-style routes"""
+    with results.app.app_context():
+        utils.set_up_database(results.get_db())
+        utils.set_up_branch_tables(results.get_db(), 'release/2.26.0')
+        c = results.app.test_client()
+        rv = c.get('/branch/release/2.26.0/all-fail')
+        assert b'href="/branch/release/2.26.0/new-fail"' in rv.data
+        assert b'href="/branch/release/2.26.0/"' in rv.data
+        assert b"'/all-fail', '/branch/main/all-fail'" in rv.data
+        assert b'branch=' not in rv.data
+
+
+def test_branch_no_trailing_slash():
+    """Test redirect to the branch summary page"""
+    with results.app.app_context():
+        c = results.app.test_client()
+        for branch in ('main', 'release/2.26.0'):
+            rv = c.get('/branch/' + branch)
+            assert rv.status_code == 308
+            assert rv.headers['Location'].endswith('/branch/' + branch + '/')
+
+
+def test_branch_unknown():
+    """Test routes with an unknown branch name"""
+    with results.app.app_context():
+        c = results.app.test_client()
+        for url in ('/branch/garbage/', '/branch/garbage/all-fail',
+                    '/branch/release/all-fail',
+                    '/branch/release/2x26.0/all-fail',
+                    '/branch/release/2.26.0/garbage'):
+            rv = c.get(url)
+            assert rv.status_code == 404

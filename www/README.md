@@ -2,6 +2,14 @@ This is a simple [Flask](https://palletsprojects.com/p/flask/) application
 to show the [IMP](https://integrativemodeling.org/) nightly build results
 page at https://integrativemodeling.org/nightly/results/.
 
+## URLs
+
+By default, pages show results for the `develop` branch, e.g. `/all-fail`.
+To see another branch, prefix the path with `/branch/<branch>`, e.g.
+`/branch/main/all-fail` or `/branch/release/2.26.0/all-fail`. Only branches
+listed in `all_branches` in `results/index.py` are recognized. (The older
+`/all-fail?branch=main` form also still works.)
+
 ## Configuration
 
 1. Create a file `Makefile.include` in the same directory as `Makefile` that

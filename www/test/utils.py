@@ -36,12 +36,12 @@ def import_mocked():
     topdir = imp_build_utils.topdir = pathlib.Path(tempdir.name) / 'topdir'
     githash = 'abcde'
     date_dir = DEFAULT_DATE.strftime('%Y%m%d') + '-' + githash
-    (topdir / 'develop' / date_dir / 'build').mkdir(parents=True,
-                                                    exist_ok=True)
-    (topdir / 'develop' / '.last').symlink_to(date_dir)
-    linkfile = topdir / 'develop' / date_dir / 'build' / 'broken-links.html'
-    with open(linkfile, 'w') as fh:
-        fh.write('broken link 1\nbroken link 2\n')
+    for branch in ('develop', 'main', 'release/2.26.0'):
+        build_dir = topdir / branch / date_dir / 'build'
+        build_dir.mkdir(parents=True, exist_ok=True)
+        (topdir / branch / '.last').symlink_to(date_dir)
+        with open(build_dir / 'broken-links.html', 'w') as fh:
+            fh.write('broken link 1\nbroken link 2\n')
 
     results.app.config.DEBUG = True
     results.app.config.TESTING = True
@@ -112,3 +112,21 @@ def set_up_database(db):
               "VALUES (%s,%s,%s,%s)", (19, 29, "rmf load", "rmf"))
     c.execute("INSERT INTO imp_benchmark_files (id, unit, name) "
               "VALUES (%s,%s,%s)", (29, 5, "benchmark_load"))
+
+
+def set_up_branch_tables(db, branch):
+    """Add tables for a non-develop branch, by duplicating those for develop.
+       set_up_database() should be called first."""
+    suffix = '_' + branch.replace('/', '_').replace('.', '_')
+    c = db.cursor()
+    for table in ('imp_test_reporev', 'imp_test_other_reporev', 'imp_test',
+                  'imp_test_unit_result', 'imp_build_summary', 'imp_doc',
+                  'imp_benchmark'):
+        # Reuse the original schema, to preserve column types
+        c.execute("SELECT sql FROM sqlite_master WHERE name=%s", (table,))
+        schema = c.fetchone()[0]
+        c.execute(schema.replace(table, table + suffix, 1))
+        c.execute('INSERT INTO %s SELECT * FROM %s' % (table + suffix, table))
+    if branch == 'main':
+        c.execute('ALTER TABLE imp_test_reporev_main ADD COLUMN version TEXT')
+        c.execute("UPDATE imp_test_reporev_main SET version='2.26.0'")
